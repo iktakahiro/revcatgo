@@ -16,8 +16,9 @@ func TestNewCancelReason(t *testing.T) {
 		err      error
 	}{
 		{"UNSUBSCRIBE", "UNSUBSCRIBE", nil},
+		{"COMMITMENT_UNSUBSCRIBE", "COMMITMENT_UNSUBSCRIBE", nil},
 		{"BILLING_ERROR", "BILLING_ERROR", nil},
-		{"INVALID", "", errors.New("cancelReason value should be one of the following: UNSUBSCRIBE,BILLING_ERROR,DEVELOPER_INITIATED,PRICE_INCREASE,CUSTOMER_SUPPORT,SUBSCRIPTION_PAUSED,UNKNOWN, got INVALID")},
+		{"INVALID", "", errors.New("cancelReason value should be one of the following: UNSUBSCRIBE,COMMITMENT_UNSUBSCRIBE,BILLING_ERROR,DEVELOPER_INITIATED,PRICE_INCREASE,CUSTOMER_SUPPORT,SUBSCRIPTION_PAUSED,UNKNOWN, got INVALID")},
 	}
 
 	for _, c := range cases {
@@ -39,6 +40,7 @@ func TestCancelReasonUnMarshal(t *testing.T) {
 		wantErr  bool
 	}{
 		{`"UNSUBSCRIBE"`, "UNSUBSCRIBE", true, false},
+		{`"COMMITMENT_UNSUBSCRIBE"`, "COMMITMENT_UNSUBSCRIBE", true, false},
 		{`"BILLING_ERROR"`, "BILLING_ERROR", true, false},
 		{`"NEW_REASON"`, "NEW_REASON", false, false},
 		{`"unsubscribe"`, "unsubscribe", false, false},
@@ -77,6 +79,7 @@ func TestCancelReasonIsKnown(t *testing.T) {
 func TestCancelReasonMarshalRoundTrip(t *testing.T) {
 	for _, in := range []string{
 		`"UNSUBSCRIBE"`,
+		`"COMMITMENT_UNSUBSCRIBE"`,
 		`"NEW_REASON"`,
 		`null`,
 	} {
