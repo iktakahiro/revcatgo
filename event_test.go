@@ -12,6 +12,48 @@ import (
 	"gopkg.in/guregu/null.v4"
 )
 
+func TestStripeProductChange(t *testing.T) {
+	const payload = `{
+		"type":"PRODUCT_CHANGE","store":"STRIPE","product_id":"prod_123",
+		"price_id":"price_old","new_price_id":"price_new",
+		"items":[{"price_id":"price_old"},{"future_field":9007199254740993}],
+		"new_items":[{"price_id":"price_new"},{"future_field":9007199254740993}]
+	}`
+
+	var event Event
+	require.NoError(t, json.Unmarshal([]byte(payload), &event))
+	assert.Equal(t, "price_old", event.PriceID.ValueOrZero())
+	assert.Equal(t, "price_new", event.NewPriceID.ValueOrZero())
+
+	encoded, err := json.Marshal(event)
+	require.NoError(t, err)
+	var before, after map[string]json.RawMessage
+	require.NoError(t, json.Unmarshal([]byte(payload), &before))
+	require.NoError(t, json.Unmarshal(encoded, &after))
+	for _, field := range []string{"price_id", "new_price_id", "items", "new_items"} {
+		assert.JSONEq(t, string(before[field]), string(after[field]))
+	}
+	assert.Contains(t, string(after["items"]), "9007199254740993")
+	assert.Contains(t, string(after["new_items"]), "9007199254740993")
+}
+
+func TestStripeFieldsOmittedOnLegacyProductChange(t *testing.T) {
+	var event Event
+	require.NoError(t, json.Unmarshal([]byte(`{"type":"PRODUCT_CHANGE","store":"APP_STORE","new_product_id":"upgrade"}`), &event))
+	assert.False(t, event.PriceID.Valid)
+	assert.False(t, event.NewPriceID.Valid)
+	assert.Nil(t, event.Items)
+	assert.Nil(t, event.NewItems)
+
+	encoded, err := json.Marshal(event)
+	require.NoError(t, err)
+	var fields map[string]json.RawMessage
+	require.NoError(t, json.Unmarshal(encoded, &fields))
+	for _, field := range []string{"price_id", "new_price_id", "items", "new_items"} {
+		assert.NotContains(t, fields, field)
+	}
+}
+
 func TestNewEvent(t *testing.T) {
 	b := []byte(`{"store":"APP_STORE", "type":"INITIAL_PURCHASE"}`)
 

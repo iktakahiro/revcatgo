@@ -109,6 +109,12 @@ type Event struct {
 	DefaultProductID         string               `json:"default_product_id"`
 	CurrentProductID         string               `json:"current_product_id"`
 	ResultingProductID       string               `json:"resulting_product_id"`
+
+	PriceID    null.String `json:"price_id,omitzero"`
+	NewPriceID null.String `json:"new_price_id,omitzero"`
+	// Items and NewItems contain the raw Stripe subscription items before and after a product change.
+	Items    []json.RawMessage `json:"items,omitzero"`
+	NewItems []json.RawMessage `json:"new_items,omitzero"`
 }
 
 // IsExpired checks whether a subscription is expired or not.
