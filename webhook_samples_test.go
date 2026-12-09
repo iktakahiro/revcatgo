@@ -18,6 +18,7 @@ func TestDecodeOfficialWebhookSamples(t *testing.T) {
 		"billing_issue":                EventTypeBillingIssue,
 		"cancellation":                 EventTypeCancellation,
 		"experiment_enrollment":        EventTypeExperimentEnrollment,
+		"experiment_exposure":          EventTypeExperimentExposure,
 		"expiration":                   EventTypeExpiration,
 		"initial_purchase":             EventTypeInitialPurchase,
 		"invoice_issuance":             EventTypeInvoiceIssuance,
@@ -111,4 +112,34 @@ func TestDecodeOfficialWebhookSampleDetails(t *testing.T) {
 		assert.False(t, event.Environment.IsProduction())
 		assert.False(t, event.Environment.IsSandbox())
 	})
+
+	t.Run("experiment_enrollment", func(t *testing.T) {
+		event := load(t, "experiment_enrollment")
+		assert.Equal(t, "expiterca1234abcd", event.IterationID.ValueOrZero())
+		assert.EqualValues(t, 2, event.IterationNumber.ValueOrZero())
+	})
+
+	t.Run("experiment_exposure", func(t *testing.T) {
+		event := load(t, "experiment_exposure")
+		assert.Equal(t, "paywall_impression", event.ExposureSource)
+		assert.Equal(t, "onboarding", event.PlacementID.ValueOrZero())
+		assert.Equal(t, "expiter_123", event.IterationID.ValueOrZero())
+		assert.EqualValues(t, 2, event.IterationNumber.ValueOrZero())
+		assert.False(t, event.ExperimentEnrolledAt.NullInt().Valid)
+	})
+}
+
+func TestDecodeWorkflowExperimentExposure(t *testing.T) {
+	var event Event
+	require.NoError(t, json.Unmarshal([]byte(`{
+		"type":"EXPERIMENT_EXPOSURE","exposure_source":"workflow",
+		"offering_id":null,"paywall_id":null,"placement_id":null,"iteration_id":null,"iteration_number":null
+	}`), &event))
+
+	assert.Equal(t, "workflow", event.ExposureSource)
+	assert.Empty(t, event.OfferingID)
+	assert.Empty(t, event.PaywallID)
+	assert.False(t, event.PlacementID.Valid)
+	assert.False(t, event.IterationID.Valid)
+	assert.False(t, event.IterationNumber.Valid)
 }
