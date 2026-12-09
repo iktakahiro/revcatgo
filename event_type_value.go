@@ -45,6 +45,8 @@ const (
 	EventTypeVirtualCurrencyTransaction = "VIRTUAL_CURRENCY_TRANSACTION"
 	// EventTypeExperimentEnrollment indicates that a customer entered an experiment.
 	EventTypeExperimentEnrollment = "EXPERIMENT_ENROLLMENT"
+	// EventTypeExperimentExposure indicates that a customer first saw an experiment's paywall or workflow step.
+	EventTypeExperimentExposure = "EXPERIMENT_EXPOSURE"
 	// EventTypePurchaseRedeemed indicates that a web purchase was redeemed in an app.
 	EventTypePurchaseRedeemed = "PURCHASE_REDEEMED"
 	// EventTypePaywallImpression indicates that a RevenueCat Paywall was displayed.
@@ -82,6 +84,7 @@ var validEventTypeValues = []string{
 	EventTypeInvoiceIssuance,
 	EventTypeVirtualCurrencyTransaction,
 	EventTypeExperimentEnrollment,
+	EventTypeExperimentExposure,
 	EventTypePurchaseRedeemed,
 	EventTypePaywallImpression,
 	EventTypePaywallClose,

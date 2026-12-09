@@ -1,0 +1,21 @@
+{
+  "event": {
+    "event_timestamp_ms": 1658726378679,
+    "app_user_id": "test_user",
+    "aliases": ["test_user"],
+    "original_app_user_id": "test_user",
+    "experiment_id": "prexp_123",
+    "experiment_variant": "b",
+    "offering_id": "experiment_offering_b",
+    "exposure_source": "paywall_impression",
+    "paywall_id": "pw_123",
+    "placement_id": "onboarding",
+    "iteration_id": "expiter_123",
+    "iteration_number": 2,
+    "environment": "SANDBOX",
+    "type": "EXPERIMENT_EXPOSURE",
+    "id": "7B226F10-3C6A-4F24-B3C7-09AD80AF7844",
+    "app_id": "app1234abcd"
+  },
+  "api_version": "1.0"
+}

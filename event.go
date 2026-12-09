@@ -72,6 +72,9 @@ type Event struct {
 	ExperimentID             string               `json:"experiment_id"`
 	ExperimentVariant        string               `json:"experiment_variant"`
 	ExperimentEnrolledAt     milliseconds         `json:"experiment_enrolled_at_ms"`
+	IterationID              null.String          `json:"iteration_id,omitzero"`
+	IterationNumber          null.Int             `json:"iteration_number,omitzero"`
+	ExposureSource           string               `json:"exposure_source,omitempty"`
 	OfferingID               string               `json:"offering_id"`
 	RedeemedFrom             []string             `json:"redeemed_from"`
 	RedeemedBy               []string             `json:"redeemed_by"`
@@ -85,6 +88,7 @@ type Event struct {
 	PlatformVersion          string               `json:"platform_version"`
 	SDKVersion               string               `json:"sdk_version"`
 	PaywallID                string               `json:"paywall_id"`
+	PlacementID              null.String          `json:"placement_id,omitzero"`
 	PaywallName              string               `json:"paywall_name"`
 	SessionID                string               `json:"session_id"`
 	DisplayMode              null.String          `json:"display_mode"`
