@@ -14,6 +14,8 @@ type cancelReason struct {
 const (
 	// CancelReasonUnsubscribe indicates that the user intentionally unsubscribed.
 	CancelReasonUnsubscribe = "UNSUBSCRIBE"
+	// CancelReasonCommitmentUnsubscribe indicates that an App Store subscription was canceled before its commitment ended.
+	CancelReasonCommitmentUnsubscribe = "COMMITMENT_UNSUBSCRIBE"
 	// CancelReasonBillingError indicates the subscription was canceled due to billing errors.
 	CancelReasonBillingError = "BILLING_ERROR"
 	// CancelReasonDeveloperInitiated indicates the developer initiated the cancellation.
@@ -30,6 +32,7 @@ const (
 
 var validCancelReasonValues = []string{
 	CancelReasonUnsubscribe,
+	CancelReasonCommitmentUnsubscribe,
 	CancelReasonBillingError,
 	CancelReasonDeveloperInitiated,
 	CancelReasonPriceIncrease,
