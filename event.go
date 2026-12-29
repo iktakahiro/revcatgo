@@ -109,6 +109,9 @@ type Event struct {
 	DefaultProductID         string               `json:"default_product_id"`
 	CurrentProductID         string               `json:"current_product_id"`
 	ResultingProductID       string               `json:"resulting_product_id"`
+	// Commitment is the optional 12-month commitment for an App Store subscription billed monthly.
+	// See https://www.revenuecat.com/docs/integrations/webhooks/event-types-and-fields.
+	Commitment *commitment `json:"commitment"`
 }
 
 // IsExpired checks whether a subscription is expired or not.
@@ -240,11 +243,22 @@ func (s *subscriberAttribute) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+// commitment describes the billing periods and end date of a subscription commitment.
+type commitment struct {
+	TotalBillingPeriods  null.Int     `json:"total_billing_periods"`
+	CurrentBillingPeriod null.Int     `json:"current_billing_period"`
+	ExpirationAt         milliseconds `json:"expiration_at_ms"`
+}
+
 // experiment represents a single experiment enrollment attached to the event.
+// Only experiments with iterations include an iteration ID and a one-based number.
+// See https://www.revenuecat.com/docs/integrations/webhooks/event-types-and-fields.
 type experiment struct {
-	ID         string       `json:"experiment_id"`
-	Variant    string       `json:"experiment_variant"`
-	EnrolledAt milliseconds `json:"enrolled_at_ms"`
+	ID              string       `json:"experiment_id"`
+	Variant         string       `json:"experiment_variant"`
+	EnrolledAt      milliseconds `json:"enrolled_at_ms"`
+	IterationID     null.String  `json:"iteration_id"`
+	IterationNumber null.Int     `json:"iteration_number"`
 }
 
 // virtualAdjustment captures adjustments part of virtual currency transactions.

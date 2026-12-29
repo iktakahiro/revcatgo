@@ -74,6 +74,63 @@ func TestEventForwardCompatibleEnums(t *testing.T) {
 	assert.Nil(t, decoded["entitlement_id"])
 }
 
+func TestEventCommitmentAndExperimentIterationsRoundTrip(t *testing.T) {
+	data := []byte(`{
+		"type": "RENEWAL",
+		"store": "APP_STORE",
+		"commitment": {
+			"total_billing_periods": 12,
+			"current_billing_period": 3,
+			"expiration_at_ms": 1798761600123,
+			"future_field": true
+		},
+		"experiments": [
+			{"experiment_id": "exp_a", "iteration_id": "iter_a", "iteration_number": 2},
+			{"experiment_id": "exp_b"}
+		]
+	}`)
+
+	var event Event
+	require.NoError(t, json.Unmarshal(data, &event))
+	require.NotNil(t, event.Commitment)
+	assert.Equal(t, null.IntFrom(12), event.Commitment.TotalBillingPeriods)
+	assert.Equal(t, null.IntFrom(3), event.Commitment.CurrentBillingPeriod)
+	assert.Equal(t, int64(1798761600123), event.Commitment.ExpirationAt.Int64())
+	require.Len(t, event.Experiments, 2)
+	assert.Equal(t, null.StringFrom("iter_a"), event.Experiments[0].IterationID)
+	assert.Equal(t, null.IntFrom(2), event.Experiments[0].IterationNumber)
+	assert.False(t, event.Experiments[1].IterationID.Valid)
+	assert.False(t, event.Experiments[1].IterationNumber.Valid)
+
+	encoded, err := json.Marshal(event)
+	require.NoError(t, err)
+	assert.NotContains(t, string(encoded), "future_field")
+	var decoded Event
+	require.NoError(t, json.Unmarshal(encoded, &decoded))
+	assert.Equal(t, event.Commitment, decoded.Commitment)
+	assert.Equal(t, event.Experiments, decoded.Experiments)
+}
+
+func TestEventOptionalCommitment(t *testing.T) {
+	for _, input := range []string{`{}`, `{"commitment": null}`} {
+		var event Event
+		require.NoError(t, json.Unmarshal([]byte(input), &event))
+		assert.Nil(t, event.Commitment)
+	}
+
+	data := []byte(`{"commitment": {
+		"total_billing_periods": null,
+		"current_billing_period": null,
+		"expiration_at_ms": null
+	}}`)
+	var event Event
+	require.NoError(t, json.Unmarshal(data, &event))
+	require.NotNil(t, event.Commitment)
+	assert.False(t, event.Commitment.TotalBillingPeriods.Valid)
+	assert.False(t, event.Commitment.CurrentBillingPeriod.Valid)
+	assert.False(t, event.Commitment.ExpirationAt.NullInt().Valid)
+}
+
 func TestEventIsExpired(t *testing.T) {
 	// 2020-12-10:10:00
 	expirationAt, _ := newMilliseconds(null.IntFrom(1607595010000))
